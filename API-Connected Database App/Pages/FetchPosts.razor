@@ -1,0 +1,53 @@
+﻿@page "/fetchposts"
+@using API_Connected_Database_App.Models
+@using API_Connected_Database_App.Services
+@using API_Connected_Database_App.Repositories
+@inject IApiService apiService
+@inject IRepository<Post> repository
+
+<h1 class="text-center">📦 API-Connected Database App</h1>
+<p class="text-center">Click below to fetch and store posts from the API!</p>
+
+<div class="text-center" style="margin:20px;">
+    <button class="btn btn-primary" @onclick="FetchAndSavePosts">Fetch Posts</button>
+</div>
+
+@if (isLoading)
+{
+    <p class="text-center">⏳ Loading posts...</p>
+}
+else if (posts?.Any() == true)
+{
+    <h3>✅ Posts Retrieved:</h3>
+    <ul>
+        @foreach (var post in posts)
+        {
+            <li><b>@post.Title</b> — @post.Body</li>
+        }
+    </ul>
+}
+else
+{
+    <p class="text-center">No posts found yet. Try clicking "Fetch Posts".</p>
+}
+
+@code {
+    private List<Post> posts = new();
+    private bool isLoading = false;
+
+    private async Task FetchAndSavePosts()
+    {
+        isLoading = true;
+        posts = await apiService.GetPostsAsync();
+
+        if (posts != null && posts.Any())
+        {
+            foreach (var post in posts)
+            {
+                await repository.SaveAsync(post);
+            }
+        }
+
+        isLoading = false;
+    }
+}
